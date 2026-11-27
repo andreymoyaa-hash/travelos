@@ -762,6 +762,13 @@ export default function NioliLite() {
               <h2 className="text-xl font-bold">Facturas y gastos</h2>
               <p className="text-sm text-emerald-50">Registra compras y guarda una foto de cada recibo.</p>
             </div>
+            <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+              <a href="/api/lite-cloud/export" download
+                className="block rounded-xl bg-indigo-700 px-4 py-3 text-center font-bold text-white hover:bg-indigo-800">
+                Exportar todas las facturas
+              </a>
+              <p className="mt-2 text-xs text-indigo-950">Descarga ZIP con las fotografías guardadas en Supabase, JSON, CSV y reporte de imágenes faltantes o sin registro. Necesitas tener iniciada tu sesión PIN de Japón 2026. El archivo contiene datos privados; guárdalo con cuidado.</p>
+            </div>
             <div className="mb-4 grid grid-cols-3 gap-2">
               {(["JPY", "CRC", "USD"] as const).map((currency) => <div key={currency} className="rounded-xl bg-emerald-50 p-3 text-center">
                 <p className="text-xs font-semibold text-emerald-800">{currency}</p>
