@@ -50,7 +50,9 @@ export async function POST(request:Request){
   const q=b.expected===null
    ?await c.client.from(TABLE).insert({trip_id:c.trip,participant_id:c.participant,...changes}).select("revision").maybeSingle()
    :await c.client.from(TABLE).update(changes).eq("trip_id",c.trip).eq("participant_id",c.participant).eq("revision",b.expected).select("revision").maybeSingle();
-  if(q.error?.code==="23505"||(!q.error&&!q.data))return reply({error:"Otro dispositivo guardó una versión más reciente."},409);
-  if(q.error)throw q.error;return reply({revision:q.data.revision});
+  if(q.error?.code==="23505")return reply({error:"Otro dispositivo guardó una versión más reciente."},409);
+  if(q.error)throw q.error;
+  if(!q.data)return reply({error:"Otro dispositivo guardó una versión más reciente."},409);
+  return reply({revision});
  }catch(e){return fail(e)}
 }
