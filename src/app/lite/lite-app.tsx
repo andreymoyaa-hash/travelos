@@ -613,6 +613,7 @@ export default function NioliLite() {
         <nav aria-label="Secciones Nioli Lite" className="sticky top-2 z-20 grid grid-cols-2 gap-2 rounded-2xl border border-[#e1dfd5] bg-white/95 p-2 shadow-sm backdrop-blur">
           <button onClick={() => setActiveTab("plan")} className={activeTab === "plan" ? "rounded-xl bg-[#365a45] px-4 py-3 font-semibold text-white shadow-sm" : "rounded-xl px-4 py-3 font-semibold text-[#476c53]"}>🗺️ Itinerario</button>
           <button onClick={() => setActiveTab("gastos")} className={activeTab === "gastos" ? "rounded-xl bg-[#365a45] px-4 py-3 font-semibold text-white shadow-sm" : "rounded-xl px-4 py-3 font-semibold text-[#476c53]"}>🧾 Facturas y gastos</button>
+          <a href="/lite/finanzas" className="col-span-2 rounded-xl bg-[#f1eaf7] px-4 py-3 text-center font-bold text-[#6845a4]">Finanzas · deuda y ahorro</a>
         </nav>
         {activeTab === "plan" && <>
         <section className={surface}>
