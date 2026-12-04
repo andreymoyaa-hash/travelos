@@ -43,7 +43,23 @@ export async function POST(request:Request) {
     for(const model of ["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-2.5-flash-lite"]){
       const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},body:JSON.stringify(payload),signal:AbortSignal.timeout(45000)});
       if(response.status===404)continue;
-      if(!response.ok)return json({error:response.status===429?"Gemini alcanzó el límite de solicitudes.":"Gemini no pudo analizar la factura."},response.status===429?429:502);
+      if(!response.ok){
+        if(response.status===429){
+          const body=await response.json().catch(()=>null);
+          const details=Array.isArray(body?.error?.details)?body.error.details:[];
+          const violations=details.flatMap((d: {violations?: Array<{quotaId?: string;quotaMetric?: string;quotaValue?: string}>})=>Array.isArray(d.violations)?d.violations:[]);
+          const quota=violations.map((v: {quotaId?: string;quotaMetric?: string})=>[v.quotaId,v.quotaMetric].join(" ")).join(" ");
+          const msg=String(body?.error?.message??"");
+          const daily=/perday|per_day|daily|requests per day/i.test(quota+" "+msg);
+          const billing=/billing|spend cap|prepay|balance/i.test(msg)&&!violations.length;
+          const delay=details.find((d: {retryDelay?: string})=>typeof d.retryDelay==="string")?.retryDelay;
+          const rawRetry=response.headers.get("retry-after");
+          const headerDelay=rawRetry?(Number.isFinite(Number(rawRetry))?Number(rawRetry):Math.max(0,(Date.parse(rawRetry)-Date.now())/1000)):0;
+          const retry=Math.max(Number.isFinite(headerDelay)?headerDelay:0,typeof delay==="string"?Number.parseFloat(delay)||0:0);
+          return json({error:daily?"Gemini alcanzó la cuota diaria. Revisa el proyecto en Google AI Studio.":billing?"Gemini rechazó la solicitud por cuota o facturación. Revisa Google AI Studio.":"Gemini alcanzó el límite de solicitudes.",code:"GEMINI_RATE_LIMIT",quotaKind:daily?"daily":billing?"billing":"unknown",retryAfterSeconds:Math.ceil(retry),model},429);
+        }
+        return json({error:response.status===503?"Gemini está temporalmente saturado.":response.status===403?"Gemini rechazó el acceso. Revisa la configuración de la API.":"Gemini no pudo analizar la factura (HTTP "+response.status+").",code:response.status===503?"GEMINI_UNAVAILABLE":"GEMINI_ERROR",model},response.status===503?503:502);
+      }
       return json(await response.json());
     }
     return json({error:"No hay modelo de Gemini disponible."},503);
